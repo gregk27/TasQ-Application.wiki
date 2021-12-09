@@ -1,313 +1,786 @@
-User
+The backend is accessible through a REST API, with responses provided in JSON format
 
-User
-====
-
-The user model represents a registered user
-
-SQL Table
----------
-
-**Name:** users
-
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>id</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>PRI</p></td><td class="confluenceTd"><p>uuid()</p></td><td class="confluenceTd"><p>Unique ID</p></td></tr><tr><td class="confluenceTd"><p>name</p></td><td class="confluenceTd"><p>varchar(50)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>UNI</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>User's Name</p></td></tr><tr><td colspan="1" class="confluenceTd">email</td><td colspan="1" class="confluenceTd">varchar(254)</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd">UNI</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">User's Email</td></tr><tr><td class="confluenceTd"><p>pass</p></td><td class="confluenceTd"><p>varchar(60)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Salted+Hashed Password</p></td></tr><tr><td class="confluenceTd"><p>school</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>schools(id); UC/DR</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>User's school</p></td></tr></tbody></table>
-
-**Creation Statement**  Expand source
-
-```sql
-CREATE TABLE `users` (
-    `id`      VARCHAR(36) PRIMARY KEY DEFAULT (uuid())
-                COMMENT 'Unique ID',
-    `name`    VARCHAR(50) NOT NULL
-                COMMENT 'User\'s Name',
-    `email`   VARCHAR(254) NOT NULL
-                COMMENT 'User\'s Email', 
-    `pass`    VARCHAR(60) NOT NULL
-                COMMENT 'Salted+Hashed Password',
-    `school`  VARCHAR(36) NOT NULL
-                COMMENT 'User\'s school',
-    
-    FOREIGN KEY (`school`)
-                   REFERENCES `schools`(`id`)
-                   ON UPDATE CASCADE ON DELETE RESTRICT
-);
-```
-
-School
-
-School
-======
-
-The school model represents a supported school
-
-SQL Table
----------
-
-**Name:** schools
-
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>id</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>PRI</p></td><td class="confluenceTd"><p>uuid()</p></td><td class="confluenceTd"><p>Unique ID</p></td></tr><tr><td class="confluenceTd"><p>name</p></td><td class="confluenceTd"><p>varchar(64)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>School's Name</p></td></tr></tbody></table>
-
-**Creation Statement**  Expand source
-
-```sql
-CREATE TABLE `schools` (
-    `id`      VARCHAR(36) PRIMARY KEY DEFAULT (uuid())
-                COMMENT 'Unique ID',
-    `name`    VARCHAR(64) NOT NULL
-                COMMENT 'School\'s Name' 
-);
-```
-
-Course
-
-Course
-======
-
-The course model represents an uploaded course
-
-SQL Table
----------
-
-**Name:** courses
-
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>id</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>PRI</p></td><td class="confluenceTd"><p>uuid()</p></td><td class="confluenceTd"><p>Unique ID</p></td></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">varchar(64)</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">Course name</td></tr><tr><td colspan="1" class="confluenceTd">code</td><td colspan="1" class="confluenceTd">varchar(16)</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">Course code</td></tr><tr><td colspan="1" class="confluenceTd">year</td><td colspan="1" class="confluenceTd">year</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">now()</td><td colspan="1" class="confluenceTd">Academic year</td></tr><tr><td colspan="1" class="confluenceTd">term</td><td colspan="1" class="confluenceTd">enum('Wint', 'Spri', 'Summ', 'Fall')</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">Course term</td></tr><tr><td colspan="1" class="confluenceTd">prof</td><td colspan="1" class="confluenceTd">varchar(32)</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">''</td><td colspan="1" class="confluenceTd">Course professor</td></tr><tr><td class="confluenceTd"><p>owner</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>users(id); UC/DR</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>User who created/maintains course information</p></td></tr><tr><td class="confluenceTd"><p>school</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>schools(id); UC/DR</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>School course is at</p></td></tr><tr><td colspan="1" class="confluenceTd">modified</td><td colspan="1" class="confluenceTd">datetime</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">CURRENT_TIMESTAMP</td><td colspan="1" class="confluenceTd">Date and time of last modification, updates on changes to connected events</td></tr></tbody></table>
-
-To prevent duplicate entries for a course by a user, the combination of code, owner, year, and term must be unique.
-
-**Creation Statement**  Expand source
-
-```sql
-CREATE TABLE `courses` (
-    `id`      VARCHAR(36) PRIMARY KEY DEFAULT (uuid())
-                COMMENT 'Unique ID',
-    `name`    VARCHAR(64) NOT NULL
-                COMMENT 'Course name', 
-    `code`    VARCHAR(16) NOT NULL
-                COMMENT 'Course code', 
-	`year`	  YEAR NOT NULL
-				COMMENT 'Academic year',
-	`term`    ENUM('Wint', 'Spri', 'Summ', 'Fall') NOT NULL
-				COMMENT 'Course term',
-    `prof`    VARCHAR(32) NOT NULL
-                COMMENT 'Course professor',      
-	`owner`   VARCHAR(36) NOT NULL
-                COMMENT 'User who created/maintains course information',
-    `school`  VARCHAR(36) NOT NULL
-                COMMENT 'School course is at',
-	`modified` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-				COMMENT 'Date and time of last modification, updates on changes to connected events', 
-
-    -- User can only have one entry for each course, to prevent accidental duplicates
-    UNIQUE (`code`, `owner`, `year`, `term`),
-
-    FOREIGN KEY (`owner`)
-                   REFERENCES `profiles`(`id`)
-                   ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (`school`)
-                   REFERENCES `schools`(`id`)
-                   ON UPDATE CASCADE ON DELETE RESTRICT
-);
-
--- Configure updating for modified, should be run after creation of events table
-CREATE TRIGGER `course_mod_ins` AFTER INSERT on `events`
-	FOR EACH ROW UPDATE courses SET modified=CURRENT_TIMESTAMP WHERE `id`=NEW.`course`;
-CREATE TRIGGER `course_mod_upd` AFTER UPDATE on `events`
-	FOR EACH ROW UPDATE courses SET modified=CURRENT_TIMESTAMP WHERE `id`=NEW.`course`;
-CREATE TRIGGER `course_mod_del` AFTER DELETE on `events`
-	FOR EACH ROW UPDATE courses SET modified=CURRENT_TIMESTAMP WHERE `id`=OLD.`course`;
-```
-
-Subscription
-
-Subscription
-------------
-
-The subscription model represents a subscription to a course by a user
-
-**This table is not reflected in the application**
-
-SQL Table
----------
-
-**Name:** subscriptions
-
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>user</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>users(id); UC/DC</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>The user subscribed to the course</p></td></tr><tr><td class="confluenceTd"><p>course</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>courses(id); UC/DR</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>The course the user is subscribed to</p></td></tr></tbody></table>
-
-Primary key is hybrid key with user and course
-
-**Creation Statement**  Expand source
-
-```sql
-CREATE TABLE `subscriptions` (
-    `user`    VARCHAR(36) NOT NULL
-                COMMENT 'The user subscribed to the course',
-    `course`  VARCHAR(36) NOT NULL
-                COMMENT 'The course the user is subscribed to',
-
-    PRIMARY KEY (`user`, `course`),
-
-    FOREIGN KEY (`user`)
-                   REFERENCES `users`(`id`)
-                   ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (`course`)
-                   REFERENCES `courses`(`id`)
-                   ON UPDATE CASCADE ON DELETE RESTRICT
-);
-```
-
-Event
-
-Event
-=====
-
-The event model represents an event or assignment
-
-SQL Table
----------
-
-**Name:** events
-
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>id</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>PRI</p></td><td class="confluenceTd"><p>uuid()</p></td><td class="confluenceTd"><p>Unique ID</p></td></tr><tr><td class="confluenceTd"><p>course</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>courses(id); UD/DC</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Course the event is for</p></td></tr><tr><td class="confluenceTd"><p>name</p></td><td class="confluenceTd"><p>varchar(64)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Name of the event</p></td></tr><tr><td class="confluenceTd"><p>type</p></td><td class="confluenceTd"><p>enum('LECTURE','TUTORIAL','LAB','TEST','QUIZ','ASSIGNMENT')</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Type of event</p></td></tr><tr><td class="confluenceTd"><p>weight</p></td><td class="confluenceTd"><p>int</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>0</p></td><td class="confluenceTd"><p>Grade weight in course</p></td></tr><tr><td class="confluenceTd"><p>datetime</p></td><td class="confluenceTd"><p>datetime</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Date/time of event</p></td></tr><tr><td class="confluenceTd"><p>endDate</p></td><td class="confluenceTd"><p>datetime</p></td><td class="confluenceTd"><p>YES</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>NULL</p></td><td class="confluenceTd"><p>Date/time of event end</p></td></tr><tr><td class="confluenceTd"><p>weekly</p></td><td class="confluenceTd"><p>boolean</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>FALSE</p></td><td class="confluenceTd"><p>If true event will be repeated weekly</p></td></tr></tbody></table>
-
-**Creation Statement**  Expand source
-
-```sql
-CREATE TABLE `events` (
-    `id`      VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
-    `course`  VARCHAR(36) NOT NULL,
-    `name`    VARCHAR(64) NOT NULL,
-    `type`    ENUM('LECTURE', 'TUTORIAL', 'LAB', 'TEST', 'QUIZ', 'ASSIGNMENT') NOT NULL,
-    `weight`  INT NOT NULL DEFAULT 0,
-    `datetime` DATETIME NOT NULL,
-    `endDate` datetime,
-    `weekly`  BOOL NOT NULL DEFAULT FALSE, 
-
-    FOREIGN KEY (`course`)
-                    REFERENCES `courses`(`id`)
-                    ON UPDATE CASCADE ON DELETE CASCADE
-);
-```
-
-Reminder
-
-Reminder
-========
-
-The reminder model represents a scheduled reminder
-
-SQL Table
----------
-
-**Name:** reminders
-
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>id</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>PRI</p></td><td class="confluenceTd"><p>uuid()</p></td><td class="confluenceTd"><p>Unique ID</p></td></tr><tr><td class="confluenceTd"><p>user</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>users(id); UC/DC</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>User to deliver reminder to</p></td></tr><tr><td class="confluenceTd"><p>event</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>events(id); UC/DC</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Event reminder is for</p></td></tr></tbody></table>
-
-**Creation Statement**  Expand source
-
-```sql
-CREATE TABLE `reminders` (
-    `id`      VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
-    `user`    VARCHAR(36) NOT NULL,
-    `event`   VARCHAR(36) NOT NULL,
-
-    FOREIGN KEY (`user`)
-                   REFERENCES `users`(`id`)
-                   ON UPDATE CASCADE ON DELETE CASCADE,
-    FOREIGN KEY (`event`)
-                   REFERENCES `events`(`id`)
-                   ON UPDATE CASCADE ON DELETE CASCADE
-);
-```
-
-Todo
-
-Todo
-====
-
-The todo model represents an entry in a user's To-Do list
-
-SQL Table
----------
-
-**Name:** todo
-
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>id</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>PRI</p></td><td class="confluenceTd"><p>uuid()</p></td><td class="confluenceTd"><p>Unique ID</p></td></tr><tr><td class="confluenceTd"><p>user</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>users(id); UC/DC</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>User To-Do is for</p></td></tr><tr><td class="confluenceTd"><p>name</p></td><td class="confluenceTd"><p>varchar(64)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Name of the To-Do</p></td></tr><tr><td class="confluenceTd"><p>completed</p></td><td class="confluenceTd"><p>boolean</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>FALSE</p></td><td class="confluenceTd"><p>Flag indicating To-Do completion</p></td></tr></tbody></table>
-
-**Creation Statement**  Expand source
-
-```sql
-CREATE TABLE `todo` (
-    `id`      VARCHAR(36) PRIMARY KEY DEFAULT (uuid()),
-    `user`    VARCHAR(36) NOT NULL,
-    `name`    VARCHAR(64) NOT NULL,
-    `completed` BOOL NOT NULL DEFAULT FALSE,
-
-    FOREIGN KEY (`user`)
-                  REFERENCES `users`(`id`)
-                  ON UPDATE CASCADE ON DELETE CASCADE
-);
-```
-
-Session
-
-Session
+General
 -------
 
-The session model connects a session tokento a user's account
+/status (GET)
 
-**This table is not reflected in the application**
+/status (GET)
+=============
 
-SQL Table
----------
+Get the list of supported schools
 
-**Name:** sessions
+Parameters
+----------
 
-<table class="wrapped relative-table confluenceTable" style="width: 59.304%;"><colgroup><col style="width: 6.95594%;"><col style="width: 10.7899%;"><col style="width: 5.8738%;"><col style="width: 18.2239%;"><col style="width: 21.7011%;"><col style="width: 36.4553%;"></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd"><p>token</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>PRI</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>Unique token to authenticate the user</p></td></tr><tr><td class="confluenceTd"><p>user</p></td><td class="confluenceTd"><p>varchar(36)</p></td><td class="confluenceTd"><p>NO</p></td><td class="confluenceTd"><p>users(id); UC/DC</p></td><td class="confluenceTd"><p><br></p></td><td class="confluenceTd"><p>The user token authenticates</p></td></tr><tr><td colspan="1" class="confluenceTd">created</td><td colspan="1" class="confluenceTd">datetime</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">CURRENT_TIMESTAMP</td><td colspan="1" class="confluenceTd">Date the token was created, used for expiry</td></tr></tbody></table>
+None
 
-  
+Response
+--------
 
-**Creation Statement**  Expand source
+**API Response Data**
 
-```sql
-CREATE TABLE `sessions` (
-    `token`  VARCHAR(36) PRIMARY KEY
-                COMMENT 'Unique token to authenticate the user', 
-    `user`   VARCHAR(36) NOT NULL
-                COMMENT 'The user token authenticates',
-    `created` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
-                COMMENT 'Date the token was created, used for expiry', 
-
-    FOREIGN KEY (`user`)
-                   REFERENCES `users`(`id`)
-                   ON UPDATE CASCADE ON DELETE CASCADE
-);
+```js
+{
+	"status": string		- "Alive" on success
+}
 ```
 
-Application
+User Endpoints
+--------------
 
-Application
-===========
+/users/{user} (GET)
 
-Table stored in local cache with installation-specific data.
+/users/{user} (GET)
+===================
 
-**This table is not reflected in server****.**
+Get a user by id
 
-SQL Table
----------
+Parameters
+----------
 
-**Name:** \_application
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">id</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">User's id</td></tr></tbody></table>
 
-<table class="wrapped confluenceTable"><colgroup><col><col><col><col><col><col></colgroup><tbody><tr><th class="confluenceTh"><p>Field</p></th><th class="confluenceTh"><p>Type</p></th><th class="confluenceTh"><p>Null</p></th><th class="confluenceTh"><p>Key</p></th><th class="confluenceTh"><p>Default</p></th><th class="confluenceTh"><p>Description</p></th></tr><tr><td class="confluenceTd">lastUpdate</td><td class="confluenceTd">datetime</td><td class="confluenceTd">NO</td><td class="confluenceTd"><br></td><td class="confluenceTd">CURRENT_TIMESTAMP</td><td class="confluenceTd">Date/time of last update from server</td></tr><tr><td colspan="1" class="confluenceTd">newData</td><td colspan="1" class="confluenceTd">boolean</td><td colspan="1" class="confluenceTd">NO</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">false</td><td colspan="1" class="confluenceTd">Indicates if there is new data to be uploaded</td></tr><tr><td class="confluenceTd">localUser</td><td class="confluenceTd">varchar(36)</td><td class="confluenceTd">YES</td><td class="confluenceTd">users(id); UC/DR</td><td class="confluenceTd">NULL</td><td class="confluenceTd">UUID of the local user</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">varchar(36)</td><td colspan="1" class="confluenceTd">YES</td><td colspan="1" class="confluenceTd"><br></td><td colspan="1" class="confluenceTd">NULL</td><td colspan="1" class="confluenceTd">Session token used to authenticate with API</td></tr></tbody></table>
+Response
+--------
 
-**Creation Statement**  Expand source
+On failure, returns error message.
 
-```sql
-CREATE TABLE `_application` (
-    `lastUpdate`	datetime DEFAULT CURRENT_TIMESTAMP,
-    `localUser`		VARCHAR(36) NOT NULL,
+**API Response Data**
 
-    FOREIGN KEY (`localUser`)
-                  REFERENCES `users`(`id`)
-                  ON UPDATE CASCADE ON DELETE RESTRICT
-);
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success
+	"user": {					- Payload, undefined on failure
+		"id": string,				- Registered user's ID
+		"name": string,				- Registered user's name
+		"school": string			- Registered user's school's ID
+	}
+}
+```
+
+/users/{user}/courses (GET)
+
+/users/{user}/courses (GET)
+===========================
+
+Get courses owned by a user
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">id</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">User's id</td></tr></tbody></table>
+
+Response
+--------
+
+On failure, returns error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success
+	"courses": [				- Payload, undefined on failure 
+		{
+			"id": string,			- ID of the course
+			"name": string,			- Name of the course
+			"code": string,			- Course code of the course
+			"year": int,			- Academic year of the course
+			"term": string,			- Term of the course
+			"prof": string,			- Professor teaching the course
+			"owner": string,		- ID of the user who maintains the course
+			"school": string,		- ID of the course's school 
+			"modified": long int	- Unix timestamp the course or it's children were last modified
+		}
+	]
+}
+```
+
+### Authentication
+
+/users/register (POST)
+
+/users/register (POST)
+======================
+
+Register a new user
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">User's name</td></tr><tr><td colspan="1" class="confluenceTd">email</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">User's email</td></tr><tr><td colspan="1" class="confluenceTd">password</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">User's password</td></tr><tr><td colspan="1" class="confluenceTd">school</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">ID of user's chosen school</td></tr></tbody></table>
+
+Response
+--------
+
+On failure, returns error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success
+	"user": {					- Payload, undefined on failure
+		"id": string,				- Registered user's ID
+		"name": string,				- Registered user's name
+		"email": string,			- Registered user's email
+		"school": string			- Registered user's school's ID,
+		"token": string				- Authentication token for the user's session 
+	}
+}
+```
+
+/users/login (POST)
+
+/users/login (POST)
+===================
+
+Log in to a user account
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">email</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Email being used to log in</td></tr><tr><td colspan="1" class="confluenceTd">password</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Password being used to log in</td></tr></tbody></table>
+
+Response
+--------
+
+On success, returns information about logged in user. On failure, returns error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success 
+	"user": {				 	- Payload, undefined on failure
+		"id": string,				- Registered user's ID
+		"name": string,				- Registered user's name
+		"email": string,			- Registered user's email
+		"school": string			- Registered user's school's ID 
+		"token": string				- Authentication token for the user's session 
+  }
+}
+```
+
+### Course Subscriptions
+
+/users/subscriptions/get (GET)
+
+/users/subscriptions/get (GET)
+==============================
+
+Get courses subscribed to by a user, can be filtered by date modified
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">since</td><td colspan="1" class="confluenceTd">query</td><td colspan="1" class="confluenceTd">Timestamp to ignore courses modified before</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+List of courses subscribed to by the user
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success 
+	"courses": [				- Payload, undefined on failure 
+		{
+			"id": string,			- ID of the course
+			"name": string,			- Name of the course
+			"code": string,			- Course code of the course
+			"year": int,			- Academic year of the course
+			"term": string,			- Term of the course
+			"prof": string,			- Professor teaching the course
+			"owner": string,		- ID of the user who maintains the course
+			"school": string,		- ID of the course's school 
+			"modified": long int	- Unix timestamp the course or it's children were last modified
+		}
+	]
+}
+```
+
+/users/subscriptions/add (POST)
+
+/users/subscriptions/add (POST)
+===============================
+
+Subscribe to a new course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">ID of the course to subscribe to</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success 
+	"subscription": {			- Payload, undefined on failure 
+		"user": string,				- ID of the user subscribing
+		"course": string			- ID of the course subscribed to
+	}
+}
+```
+
+/users/subscriptions/{course}/remove (POST)
+
+/users/subscriptions/{course}/remove (POST)
+===========================================
+
+Unsubscribe from a course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of the course to unsubscribe from</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string				- Error message on failure, '' on success
+}
+```
+
+### To-Dos
+
+/users/todos/get (GET)
+
+/users/todos/get (GET)
+======================
+
+Get To-Dos for a user
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+List of To-Dos for the user
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success  
+	"todos": [					- Payload, undefined on failure
+		{
+			"id": string,			- ID of the todo
+			"user": string,			- ID of the todo's user
+			"name": string,			- Name of the todo
+			"completed": boolean,	- Todo completion flag
+		}
+	]
+}
+```
+
+/users/todos/add (POST)
+
+/users/todos/add (POST)
+=======================
+
+Create a To-Do for a user
+
+Parameters
+----------
+
+<table class="wrapped relative-table confluenceTable" style="width: 29.2614%;"><colgroup><col style="width: 20.9246%;"><col style="width: 18.9781%;"><col style="width: 60.0973%;"></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Name of To-Do</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+On success, created To-Do. On failure error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success  
+	"todo": {				 	- Payload, undefined on failure
+		"id": string,				- ID of the created todo
+		"user": string,				- ID of the todo's user
+		"name": string,				- Name of the created todo
+		"completed": boolean		- Todo completion flag
+	}
+}
+```
+
+/users/todos/{todo}/modify (POST)
+
+/users/todos/{todo}/modify (POST)
+=================================
+
+Modify a To-Do for a user
+
+Parameters
+----------
+
+<table class="relative-table wrapped confluenceTable" style="width: 29.2614%;"><colgroup><col style="width: 21.1648%;"><col style="width: 18.9781%;"><col style="width: 59.8571%;"></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">todo</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target To-Do</td></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Name of To-Do</td></tr><tr><td colspan="1" class="confluenceTd">completed</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Completion state of To-Do</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+On success, updated To-Do. On failure error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success  
+	"todo": {				 	- Payload, undefined on failure
+		"id": string,				- ID of the todo
+		"user": string,				- ID of the todo's user
+		"name": string,				- Updated name of the created todo
+		"completed": boolean		- Updated todo completion flag
+	}
+}
+```
+
+/users/todos/{todo}/remove (POST)
+
+/users/todos/{todo}/remove (POST)
+=================================
+
+Delete a To-Do for a user
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">todo</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of the To-Do to delete</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string				- Error message on failure, '' on success   
+}
+```
+
+### Reminders
+
+/users/reminders/get (GET)
+
+/users/reminders/get (GET)
+==========================
+
+Get reminders for a user
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+List of reminders for the user
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"reminders": [				- Payload, undefined on failure
+		{
+			"id": string,			- ID of the reminder
+			"user": string,			- ID of the reminder's user
+			"event": string			- ID of the event the reminder is for
+		}
+	]
+}
+```
+
+/users/reminders/add (POST)
+
+/users/reminders/add (POST)
+===========================
+
+Create a reminder for a user
+
+Parameters
+----------
+
+<table class="relative-table wrapped confluenceTable" style="width: 27.8057%;"><colgroup><col style="width: 16.2978%;"><col style="width: 19.9195%;"><col style="width: 63.7827%;"></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">event</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Event reminder is for</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+On success, created reminder.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"reminder": {				- Payload, undefined on failure
+		"id": string,			- ID of the created reminder
+		"user": string,			- ID of the reminder's user
+		"event": string			- ID of the event the reminder is for
+	}
+}
+```
+
+/users/reminders/{reminder}/remove (POST)
+
+/users/reminders/{reminder}/remove (POST)
+=========================================
+
+Delete a reminder for a user
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">id</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">ID of the reminder to delete</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to get and authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string				- Error message on failure, '' on success   
+}
+```
+
+School Endpoints
+----------------
+
+/schools/get (GET)
+
+/schools/get (GET)
+==================
+
+Get the list of supported schools
+
+Parameters
+----------
+
+None
+
+Response
+--------
+
+List of schools in database
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"schools": [				- Payload, undefined on failure
+		{
+			"id": string,			- ID of school
+			"name": string,			- Name of school
+		}
+	]
+}
+```
+
+/schools/{school}/courses/get (GET)
+
+/schools/{school}/courses/get (GET)
+===================================
+
+Get courses for a specific school, can also filter by year and term.
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th colspan="1" class="confluenceTh">Description</th></tr><tr><td class="confluenceTd">school</td><td class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of school to get courses for</td></tr><tr><td class="confluenceTd">year</td><td class="confluenceTd">query</td><td colspan="1" class="confluenceTd">Year of returned courses</td></tr><tr><td class="confluenceTd">term</td><td class="confluenceTd">query</td><td colspan="1" class="confluenceTd">Term of returned courses</td></tr></tbody></table>
+
+Response
+--------
+
+List with all courses for specified school
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"courses": [				- Payload, undefined on failure
+		{
+			"id": string,			- ID of the course
+			"name": string,			- Name of the course
+			"code": string,			- Course code of the course
+			"year": int,			- Academic year of the course
+			"term": string,			- Term of the course
+			"prof": string,			- Professor teaching the course
+			"owner": string,		- ID of the user who maintains the course
+			"school": string,		- ID of the course's school 
+			"modified": long int	- Unix timestamp the course or it's children were last modified 
+		}
+	]
+}
+```
+
+Course Endpoints
+----------------
+
+/courses/add (POST)
+
+/courses/add (POST)
+===================
+
+Create a new course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Name of course</td></tr><tr><td colspan="1" class="confluenceTd">code</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course code</td></tr><tr><td colspan="1" class="confluenceTd">year</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course's academic year</td></tr><tr><td colspan="1" class="confluenceTd">term</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course term, one of 'Wint', 'Spri', 'Summ', 'Fall'</td></tr><tr><td colspan="1" class="confluenceTd">prof</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course professor</td></tr><tr><td colspan="1" class="confluenceTd">owner</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">ID of user creating course</td></tr><tr><td colspan="1" class="confluenceTd">school</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">ID of course's school</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+On success, returns information about created course. On failure, returns error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"course": {					- Payload, undefined on failure
+		"id": string,				- ID of the created course
+		"name": string,				- Name of the course
+		"code": string,				- Course code of the course
+		"year": int,				- Academic year of the course
+		"term": string,				- Term of the course
+		"prof": string,				- Professor teaching the course
+		"owner": string,			- ID of the user who maintains the course
+		"school": string,			- ID of the course's school 
+		"modified": long int		- Unix timestamp the course or it's children were last modified   
+	}
+}
+```
+
+/courses/{course}/modify (POST)
+
+/courses/{course}/modify (POST)
+===============================
+
+Modify an existing course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target course</td></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Name of course</td></tr><tr><td colspan="1" class="confluenceTd">code</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course code</td></tr><tr><td colspan="1" class="confluenceTd">year</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course's academic year</td></tr><tr><td colspan="1" class="confluenceTd">term</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course term, one of 'Wint', 'Spri', 'Summ', 'Fall'</td></tr><tr><td colspan="1" class="confluenceTd">prof</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Course professor</td></tr><tr><td colspan="1" class="confluenceTd">school</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">ID of course's school</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+On success, returns updated course. On failure, returns error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"course": {					- Payload, undefined on failure
+		"id": string,				- ID of the course
+		"name": string,				- Updated name of the course
+		"code": string,				- Updated course code
+		"year": int,				- Updated academic year of the course
+		"term": string,				- Updated term of the course
+		"prof": string,				- Updated professor teaching the course
+ 		"owner": string,			- ID of the user who maintains the course
+ 		"school": string,			- Updated ID of the course's school 
+		"modified": long int		- Unix timestamp the course or it's children were last modified   
+	}
+}
+```
+
+/courses/{course}/remove (POST)
+
+/courses/{course}/remove (POST)
+===============================
+
+Delete a existing course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target course</td></tr><tr><td class="confluenceTd">token</td><td class="confluenceTd">cookie</td><td class="confluenceTd">Session token to authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+}
+```
+
+### Course Events
+
+/courses/{course}/events/get (GET)
+
+/courses/{course}/events/get (GET)
+==================================
+
+Get events corresponding to a course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target course</td></tr></tbody></table>
+
+Response
+--------
+
+List of events corresponding to the course
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"events": [					- Payload, undefined on failure
+		{
+			"id": string,			- ID of the event
+			"course": string,		- ID of the event's course
+			"name": string,			- Name of the event
+			"type": string,			- Type of event
+			"weight": int,			- Grade weight of event
+			"datetime": long int,	- Unix timestamp of event start
+			"endDate": long int,	- Unix timestamp of event ending
+			"weekly": boolean		- Flag to indicate if the event occurs each week
+		}
+	]
+}
+```
+
+/courses/{course}/events/add (POST)
+
+/courses/{course}/events/add (POST)
+===================================
+
+Create an event for a course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target course</td></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Name of the event</td></tr><tr><td colspan="1" class="confluenceTd">type</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Type of event, one of <span style="color: rgb(23,43,77);">"LECTURE", "TUTORIAL", "LAB", "TEST", "QUIZ", or "ASSIGNMENT"</span></td></tr><tr><td colspan="1" class="confluenceTd"><p>weight</p></td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>Grade weight in course</p></td></tr><tr><td colspan="1" class="confluenceTd">datetime</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>Date/time of event, as unix timestamp</p></td></tr><tr><td colspan="1" class="confluenceTd">endDate</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>Date/time of event end, as unix timestamp or omitted for instantaneous events</p></td></tr><tr><td colspan="1" class="confluenceTd">weekly</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>True/False indicating if event should be repeated weekly</p></td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+On success, returns created event. On failure, returns error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"event": {					- Payload, undefined on failure
+		"id": string,				- ID of the created event
+		"course": string,			- ID of the event's course
+		"name": string,				- Name of the event
+		"type": string,				- Type of event
+		"weight": int,				- Grade weight of event
+		"datetime": long int,		- Unix timestamp of event start
+		"endDate": long int,		- Unix timestamp of event ending
+		"weekly": boolean			- Flag to indicate if the event occurs each week
+	}
+}
+```
+
+/courses/{course}/events/{event}/modify (POST)
+
+/courses/{course}/events/{event}/modify (POST)
+==============================================
+
+Modify an event for a course
+
+Parameters
+----------
+
+<table class="wrapped confluenceTable"><colgroup><col><col><col></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target course</td></tr><tr><td colspan="1" class="confluenceTd">event</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target event</td></tr><tr><td colspan="1" class="confluenceTd">name</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Name of the event</td></tr><tr><td colspan="1" class="confluenceTd">type</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd">Type of event, one of <span style="color: rgb(23,43,77);">"LECTURE", "TUTORIAL", "LAB", "TEST", "QUIZ", or "ASSIGNMENT"</span></td></tr><tr><td colspan="1" class="confluenceTd"><p>weight</p></td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>Grade weight in course</p></td></tr><tr><td colspan="1" class="confluenceTd">datetime</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>Date/time of event, as unix timestamp</p></td></tr><tr><td colspan="1" class="confluenceTd">endDate</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>Date/time of event end, as unix timestamp or omitted for instantaneous events</p></td></tr><tr><td colspan="1" class="confluenceTd">weekly</td><td colspan="1" class="confluenceTd">post</td><td colspan="1" class="confluenceTd"><p>True/False indicating if event should be repeated weekly</p></td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+On success, returns modified event. On failure, returns error message.
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string,			- Error message on failure, '' on success   
+	"event": {					- Payload, undefined on failure
+		"id": string,				- ID of the event
+		"course": string,			- ID of the event's course
+		"name": string,				- Updated name of the event
+		"type": string,				- Updated type of event
+		"weight": int,				- Updated grade weight of event
+		"datetime": long int,		- Updated unix timestamp of event start
+		"endDate": long int,		- Updated unix timestamp of event ending
+		"weekly": boolean			- Updated flag to indicate if the event occurs each week
+	}
+}
+```
+
+/courses/{course}/events/{event}/remove (POST)
+
+/courses/{course}/events/{event}/remove (POST)
+==============================================
+
+Delete and event from a course
+
+Parameters
+----------
+
+<table class="relative-table wrapped confluenceTable" style="width: 29.1193%;"><colgroup><col style="width: 15.1589%;"><col style="width: 19.0709%;"><col style="width: 65.7702%;"></colgroup><tbody><tr><th class="confluenceTh">Name</th><th class="confluenceTh">Location</th><th class="confluenceTh">Description</th></tr><tr><td colspan="1" class="confluenceTd">course</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of target course</td></tr><tr><td colspan="1" class="confluenceTd">event</td><td colspan="1" class="confluenceTd">path</td><td colspan="1" class="confluenceTd">ID of event to delete&nbsp;</td></tr><tr><td colspan="1" class="confluenceTd">token</td><td colspan="1" class="confluenceTd">cookie</td><td colspan="1" class="confluenceTd">Session token to authenticate user</td></tr></tbody></table>
+
+Response
+--------
+
+**API Response Data**
+
+```js
+{
+	"success": bool,			- True on success, otherwise false
+	"error": string 			- Error message on failure, '' on success   
+}
 ```
